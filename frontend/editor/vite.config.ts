@@ -270,6 +270,10 @@ export default defineConfig(async ({ mode, command }) => {
       }),
       compression({
         threshold: 1024,
+        // The default include list skips .wasm, so the ~4.5MB pdfium binary
+        // shipped uncompressed (nginx's on-the-fly gzip skips it too); gzip
+        // brings it to ~1.6MB and gzip_static serves the prebuilt sibling.
+        include: /\.(html|xml|css|json|js|mjs|svg|yaml|yml|toml|wasm)$/,
         exclude: [/\.(png|jpg|jpeg|gif|webp|woff|woff2)$/],
         algorithms: [
           defineAlgorithm("gzip", { level: 9 }),
