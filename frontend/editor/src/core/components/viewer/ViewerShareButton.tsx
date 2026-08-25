@@ -1,4 +1,4 @@
-import { useState, lazy, Suspense } from "react";
+import { useState } from "react";
 import { Group, Loader, Modal, Progress, Stack, Text } from "@mantine/core";
 import { ActionIcon } from "@app/ui/ActionIcon";
 import { Button } from "@app/ui/Button";
@@ -7,10 +7,7 @@ import ShareIcon from "@mui/icons-material/Share";
 import ShieldOutlinedIcon from "@mui/icons-material/ShieldOutlined";
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import { Tooltip } from "@app/components/shared/Tooltip";
-// Lazy: only fetched when the share modal is actually opened.
-const ShareManagementModal = lazy(
-  () => import("@app/components/shared/ShareManagementModal"),
-);
+import ShareManagementModal from "@app/components/shared/ShareManagementModal";
 import { useViewer } from "@app/contexts/ViewerContext";
 import { useAllFiles, useFileActions } from "@app/contexts/FileContext";
 import { uploadHistoryChain } from "@app/services/serverStorageUpload";
@@ -250,13 +247,11 @@ export default function ViewerShareButton({
       </Modal>
 
       {shareStub && (
-        <Suspense fallback={null}>
-          <ShareManagementModal
-            opened={shareOpen}
-            onClose={() => setShareOpen(false)}
-            file={shareStub}
-          />
-        </Suspense>
+        <ShareManagementModal
+          opened={shareOpen}
+          onClose={() => setShareOpen(false)}
+          file={shareStub}
+        />
       )}
     </>
   );
