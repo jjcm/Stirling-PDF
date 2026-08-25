@@ -39,7 +39,8 @@ import PauseIcon from "@mui/icons-material/Pause";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import DeleteOutlineIcon from "@mui/icons-material/DeleteOutlined";
 import CloseIcon from "@mui/icons-material/Close";
-import JSZip from "jszip";
+// jszip is imported dynamically at its use sites to keep the zip library off
+// the eager boot path; the call sites are already async.
 import { useWatchedFolders } from "@app/hooks/useWatchedFolders";
 import { useFolderData } from "@app/hooks/useFolderData";
 import type { TFunction } from "i18next";
@@ -695,6 +696,7 @@ export function WatchedFolderWorkbenchView({
 
   const handleBatchDownload = useCallback(
     async (ids: Iterable<string> = selectedActivityIds) => {
+      const { default: JSZip } = await import("jszip");
       const zip = new JSZip();
       let count = 0;
       for (const f of collectExportFiles(ids)) {

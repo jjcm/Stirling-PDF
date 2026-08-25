@@ -1,23 +1,29 @@
-import posthog from "posthog-js";
+import { getLoadedPosthog } from "@app/services/posthogLoader";
+import type { PostHog } from "posthog-js";
 
 const DEV = process.env.NODE_ENV === "development";
 
-function canCapture(): boolean {
-  if (typeof window === "undefined") return false;
+function capturablePosthog(): PostHog | null {
+  if (typeof window === "undefined") return null;
+  // Not loaded yet means not initialised, which was already a no-op before
+  // posthog-js became lazily loaded.
+  const posthog = getLoadedPosthog();
+  if (!posthog) return null;
   const ph = posthog as unknown as {
     __loaded?: boolean;
     has_opted_in_capturing?: () => boolean;
   };
-  if (!ph.__loaded) return false;
-  return (
+  if (!ph.__loaded) return null;
+  const optedIn =
     typeof ph.has_opted_in_capturing !== "function" ||
-    ph.has_opted_in_capturing()
-  );
+    ph.has_opted_in_capturing();
+  return optedIn ? posthog : null;
 }
 
 export function trackPdfUploaded(files: File[]): void {
   try {
-    if (!canCapture() || !files) return;
+    const posthog = capturablePosthog();
+    if (!posthog || !files) return;
     for (let i = 0; i < files.length; i++) {
       posthog.capture("editor_pdf_uploaded", { source: "editor" });
     }
@@ -28,7 +34,8 @@ export function trackPdfUploaded(files: File[]): void {
 
 export function trackEditorOperation(toolId: string, fileCount: number): void {
   try {
-    if (!canCapture()) return;
+    const posthog = capturablePosthog();
+    if (!posthog) return;
     posthog.capture("editor_operation", {
       source: "editor",
       tool: toolId,

@@ -1,4 +1,5 @@
-import JSZip from "jszip";
+// jszip is imported dynamically at its use sites to keep the zip library off
+// the eager boot path; the call sites are already async.
 
 import { fileStorage } from "@app/services/fileStorage";
 import type { FileId, ToolOperation } from "@app/types/file";
@@ -55,6 +56,7 @@ export async function buildHistoryBundle(
     allStubs.push({ rootId, stubs });
   }
 
+  const { default: JSZip } = await import("jszip");
   const zip = new JSZip();
   const entries: ShareBundleEntry[] = [];
 
@@ -120,6 +122,7 @@ export async function buildSharePackage(stubs: StirlingFileStub[]): Promise<{
     throw new Error("No files provided for sharing.");
   }
 
+  const { default: JSZip } = await import("jszip");
   const zip = new JSZip();
   const entries: ShareBundleEntry[] = [];
 

@@ -1,8 +1,12 @@
 import { useEffect } from "react";
-import posthog from "posthog-js";
+import type { PostHog } from "posthog-js";
+import {
+  loadPosthog,
+  getLoadedPosthog,
+} from "@app/services/posthogLoader";
 import { useAppConfig } from "@app/contexts/AppConfigContext";
 
-function applyPosthogConsent(): void {
+function applyPosthogConsent(posthog: PostHog): void {
   if (typeof window === "undefined" || !posthog.__loaded) {
     return;
   }
@@ -20,7 +24,7 @@ function applyPosthogConsent(): void {
   posthog.set_config({ persistence: "memory" });
 }
 
-function ensurePosthogInitialized(): boolean {
+function ensurePosthogInitialized(posthog: PostHog): boolean {
   if (typeof window === "undefined") {
     return false;
   }
@@ -55,27 +59,34 @@ export function usePosthogTracking(): void {
     const posthogEnabled = analyticsEnabled && config?.enablePosthog !== false;
 
     if (!posthogEnabled) {
-      if (posthog.__loaded) {
+      // If the SDK was never loaded there is nothing to opt out of, so avoid
+      // pulling it in just to disable it.
+      const posthog = getLoadedPosthog();
+      if (posthog?.__loaded) {
         posthog.opt_out_capturing();
         posthog.set_config({ persistence: "memory" });
       }
       return;
     }
 
-    if (!ensurePosthogInitialized()) {
-      return;
-    }
-
-    applyPosthogConsent();
-
+    let cancelled = false;
     const handleConsentChange = () => {
-      applyPosthogConsent();
+      const posthog = getLoadedPosthog();
+      if (posthog) applyPosthogConsent(posthog);
     };
 
-    window.addEventListener("cc:onConsent", handleConsentChange);
-    window.addEventListener("cc:onChange", handleConsentChange);
+    loadPosthog().then((posthog) => {
+      if (cancelled) return;
+      if (!ensurePosthogInitialized(posthog)) {
+        return;
+      }
+      applyPosthogConsent(posthog);
+      window.addEventListener("cc:onConsent", handleConsentChange);
+      window.addEventListener("cc:onChange", handleConsentChange);
+    });
 
     return () => {
+      cancelled = true;
       window.removeEventListener("cc:onConsent", handleConsentChange);
       window.removeEventListener("cc:onChange", handleConsentChange);
     };

@@ -1,4 +1,5 @@
-import JSZip from "jszip";
+// jszip is imported dynamically at its use sites to keep the zip library off
+// the eager boot path; the call sites are already async.
 
 import type { ShareBundleManifest } from "@app/services/serverStorageBundle";
 
@@ -100,6 +101,7 @@ export async function loadShareBundleEntries(blob: Blob): Promise<{
   sortedEntries: ShareBundleManifest["entries"];
   files: File[];
 } | null> {
+  const { default: JSZip } = await import("jszip");
   const zip = await JSZip.loadAsync(blob);
   const manifestEntry = zip.file(MANIFEST_FILENAME);
   if (!manifestEntry) {
