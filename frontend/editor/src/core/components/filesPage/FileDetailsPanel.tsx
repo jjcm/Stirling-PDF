@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState, lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import { Badge, Tooltip } from "@mantine/core";
 import { Button } from "@app/ui/Button";
@@ -22,7 +22,10 @@ import {
   downloadFileFromStorage,
   downloadMultipleFiles,
 } from "@app/utils/downloadUtils";
-import ShareManagementModal from "@app/components/shared/ShareManagementModal";
+// Lazy: only fetched when the share modal is actually opened.
+const ShareManagementModal = lazy(
+  () => import("@app/components/shared/ShareManagementModal"),
+);
 import { useSharingEnabled } from "@app/hooks/useSharingEnabled";
 import { fileStorage } from "@app/services/fileStorage";
 import { readStubClassificationLabels } from "@app/services/fileClassification";
@@ -492,11 +495,13 @@ export function FileDetailsPanel({
       </div>
       {/* Single panel-level mount; gated on sharingEnabled. */}
       {single && sharingEnabled && (
-        <ShareManagementModal
-          opened={shareModalOpen}
-          onClose={() => setShareModalOpen(false)}
-          file={single}
-        />
+        <Suspense fallback={null}>
+          <ShareManagementModal
+            opened={shareModalOpen}
+            onClose={() => setShareModalOpen(false)}
+            file={single}
+          />
+        </Suspense>
       )}
     </aside>
   );
