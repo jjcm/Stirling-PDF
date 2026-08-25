@@ -1,11 +1,10 @@
-import { useEffect, useRef, useState, lazy, Suspense } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAppConfig } from "@app/contexts/AppConfigContext";
 import { useFrontendVersionInfo } from "@app/hooks/useFrontendVersionInfo";
 import { useIsMobile } from "@app/hooks/useIsMobile";
 import { updateService, type UpdateSummary } from "@app/services/updateService";
 import { isUpdatePopupAllowed } from "@app/components/shared/updatePopupGate";
-// Lazy: only fetched when an update popup is actually shown.
-const UpdateModal = lazy(() => import("@app/components/shared/UpdateModal"));
+import UpdateModal from "@app/components/shared/UpdateModal";
 
 /**
  * How long to wait after mount before checking for an update. Matches the
@@ -102,8 +101,7 @@ export function UpdateStartupPopup() {
   };
 
   return (
-    <Suspense fallback={null}>
-      <UpdateModal
+    <UpdateModal
       opened={showModal}
       onClose={() => setShowModal(false)}
       onRemindLater={() => {
@@ -116,8 +114,7 @@ export function UpdateStartupPopup() {
       currentVersion={currentVersion}
       updateSummary={updateSummary}
       machineInfo={machineInfo}
-      />
-    </Suspense>
+    />
   );
 }
 
