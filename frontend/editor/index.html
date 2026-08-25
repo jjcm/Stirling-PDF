@@ -18,24 +18,6 @@
 
     <title>Stirling PDF</title>
 
-    <!-- Start the boot API round trips while the JS bundles are still
-         downloading; the first render (tool availability + config gating)
-         blocks on these responses otherwise. use-credentials matches the
-         credentials mode of the axios client (withCredentials: true) so the
-         preloaded responses are reused. -->
-    <link
-      rel="preload"
-      as="fetch"
-      crossorigin="use-credentials"
-      href="/api/v1/config/app-config"
-    />
-    <link
-      rel="preload"
-      as="fetch"
-      crossorigin="use-credentials"
-      href="/api/v1/config/endpoints-availability"
-    />
-
     <!-- Apply theme before first paint (no FOUC); mirrors ThemeProvider, which then refines it. -->
     <script>
       (function () {
