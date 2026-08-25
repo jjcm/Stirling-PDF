@@ -375,56 +375,31 @@ export default defineConfig(async ({ mode, command }) => {
             if (id.includes("material-symbols-icons.json"))
               return "vendor-iconset";
             if (id.includes("node_modules")) {
-              // Match on exact package names, not substrings: a rule like
-              // id.includes("react") also captured every react-* ecosystem
-              // library (markdown renderer, qr codes, drag panes, stripe,
-              // tours, ...) and forced them into the eager vendor-ui chunk
-              // even when only lazily-loaded features use them. With package
-              // boundaries, libraries used only by lazy chunks fall out of
-              // the boot path automatically.
-              const tail = id.split("node_modules/").pop() ?? "";
-              const seg = tail.split("/");
-              const pkg = seg[0].startsWith("@")
-                ? `${seg[0]}/${seg[1]}`
-                : seg[0];
-              if (pkg === "pdfjs-dist") return "vendor-pdfjs";
-              if (pkg.startsWith("@embedpdf/")) return "vendor-embedpdf";
+              if (id.includes("pdfjs-dist")) return "vendor-pdfjs";
+              if (id.includes("@embedpdf")) return "vendor-embedpdf";
               if (
-                pkg === "react" ||
-                pkg === "react-dom" ||
-                pkg === "scheduler" ||
-                // Shared React util; without a pin Rollup may co-locate it
-                // inside whichever heavy chunk also uses it, dragging that
-                // chunk onto the eager boot path.
-                pkg === "use-sync-external-store" ||
-                pkg === "react-router" ||
-                pkg === "react-router-dom" ||
-                pkg.startsWith("@mantine/") ||
-                pkg.startsWith("@emotion/") ||
-                pkg.startsWith("@mui/") ||
-                pkg.startsWith("@iconify/")
+                id.includes("react") ||
+                id.includes("@mantine") ||
+                id.includes("@emotion") ||
+                id.includes("@mui") ||
+                id.includes("@iconify")
               ) {
                 return "vendor-ui";
               }
-              if (pkg.startsWith("@supabase/")) return "vendor-supabase";
-              if (pkg === "posthog-js" || pkg.startsWith("@posthog/"))
+              if (id.includes("@supabase")) return "vendor-supabase";
+              if (id.includes("posthog-js") || id.includes("@posthog"))
                 return "vendor-posthog";
-              if (pkg === "@cantoo/pdf-lib" || pkg === "pdf-lib")
+              if (id.includes("@cantoo/pdf-lib") || id.includes("pdf-lib"))
                 return "vendor-pdflib";
               if (
-                pkg === "recharts" ||
-                pkg === "d3" ||
-                pkg.startsWith("d3-") ||
-                pkg === "decimal.js"
+                id.includes("recharts") ||
+                id.includes("d3") ||
+                id.includes("decimal.js")
               )
                 return "vendor-charts";
-              if (pkg === "jszip" || pkg === "pako") return "vendor-zip";
-              if (
-                pkg === "i18next" ||
-                pkg.startsWith("i18next-") ||
-                pkg === "react-i18next"
-              )
-                return "vendor-i18n";
+              if (id.includes("jszip") || id.includes("pako"))
+                return "vendor-zip";
+              if (id.includes("i18next")) return "vendor-i18n";
             }
           },
         },
