@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from "react";
-import { extractPDFMetadata } from "@app/services/pdfMetadataService";
+// pdfMetadataService is imported dynamically at the extraction site so this
+// hook (reachable from the eager tool registry) doesn't drag pdfjs onto the
+// boot path.
 import { useViewScopedFiles } from "@app/hooks/tools/shared/useViewScopedFiles";
 import { ChangeMetadataParameters } from "@app/hooks/tools/changeMetadata/useChangeMetadataParameters";
 
@@ -38,6 +40,9 @@ export const useMetadataExtraction = (params: MetadataExtractionParams) => {
 
       setIsExtractingMetadata(true);
 
+      const { extractPDFMetadata } = await import(
+        "@app/services/pdfMetadataService"
+      );
       const result = await extractPDFMetadata(firstFile);
 
       if (result.success) {

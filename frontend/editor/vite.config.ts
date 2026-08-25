@@ -365,6 +365,13 @@ export default defineConfig(async ({ mode, command }) => {
       rollupOptions: {
         output: {
           manualChunks(id) {
+            // Rollup/Vite virtual helper modules (preload helper, commonjs
+            // helpers) are imported by nearly every chunk. Left unassigned,
+            // Rollup may co-locate them inside a heavy vendor chunk, which
+            // then forces that whole chunk onto the eager boot path. Pin them
+            // to their own tiny chunk instead.
+            if (id.startsWith("\0vite/") || id.startsWith("\0commonjs"))
+              return "helpers";
             if (id.includes("material-symbols-icons.json"))
               return "vendor-iconset";
             if (id.includes("node_modules")) {

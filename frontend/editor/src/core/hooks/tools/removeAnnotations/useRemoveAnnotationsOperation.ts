@@ -9,12 +9,9 @@ import {
   RemoveAnnotationsParameters,
   defaultParameters,
 } from "@app/hooks/tools/removeAnnotations/useRemoveAnnotationsParameters";
-import {
-  getPdfiumModule,
-  openRawDocumentSafe,
-  closeDocAndFreeBuffer,
-  saveRawDocument,
-} from "@app/services/pdfiumService";
+// pdfiumService is imported dynamically inside the processor so this hook
+// (reachable from the eager tool registry) doesn't drag the PDF-engine vendor
+// bundle onto the boot path.
 
 // Client-side PDF processing using PDFium WASM
 const removeAnnotationsProcessor = async (
@@ -25,6 +22,12 @@ const removeAnnotationsProcessor = async (
 
   for (const file of files) {
     try {
+      const {
+        getPdfiumModule,
+        openRawDocumentSafe,
+        closeDocAndFreeBuffer,
+        saveRawDocument,
+      } = await import("@app/services/pdfiumService");
       const m = await getPdfiumModule();
       const fileArrayBuffer = await file.arrayBuffer();
       const docPtr = await openRawDocumentSafe(fileArrayBuffer);

@@ -11,7 +11,6 @@ import {
   ExtractPagesParameters,
   defaultParameters,
 } from "@app/hooks/tools/extractPages/useExtractPagesParameters";
-import { pdfWorkerManager } from "@app/services/pdfWorkerManager";
 import { parseSelection } from "@app/utils/bulkselection/parseSelection";
 
 // Convert advanced page selection expression into CSV of explicit one-based page numbers
@@ -19,6 +18,9 @@ async function resolveSelectionToCsv(
   expression: string,
   file: File,
 ): Promise<string> {
+  // Dynamic import: this hook is reachable from the eager tool registry, and a
+  // static pdfWorkerManager import would drag pdfjs onto the boot path.
+  const { pdfWorkerManager } = await import("@app/services/pdfWorkerManager");
   // Load PDF to determine max pages
   const arrayBuffer = await file.arrayBuffer();
   const pdf = await pdfWorkerManager.createDocument(arrayBuffer, {

@@ -7,7 +7,9 @@
  */
 
 import { fileStorage } from "@app/services/fileStorage";
-import { extractPDFMetadata } from "@app/services/pdfMetadataService";
+// pdfMetadataService is imported dynamically below: a static import would put
+// pdfjs (the whole vendor-pdfjs chunk) on the eager boot path via the file
+// sidebar, and it is only needed when classification labels are actually read.
 import type { FileId } from "@app/types/file";
 import type { StirlingFileStub } from "@app/types/fileContext";
 
@@ -41,6 +43,9 @@ export async function readClassificationLabelsFromFile(
   file: File,
 ): Promise<string[] | null> {
   try {
+    const { extractPDFMetadata } = await import(
+      "@app/services/pdfMetadataService"
+    );
     const result = await extractPDFMetadata(file);
     if (!result.success) return null;
     const entry = result.metadata.customMetadata.find(

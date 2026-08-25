@@ -59,7 +59,8 @@ import {
   DocumentPermissionsState,
   PdfPermissionFlag,
 } from "@app/contexts/viewer/viewerBridges";
-import { SpreadMode } from "@embedpdf/plugin-spread/react";
+import type { SpreadMode } from "@embedpdf/plugin-spread/react";
+import { SPREAD_MODE_NONE } from "@app/constants/spreadMode";
 
 function useImmediateNotifier<Args extends unknown[]>() {
   const callbacksRef = useRef(new Set<(...args: Args) => void>());
@@ -334,7 +335,7 @@ export const ViewerProvider: React.FC<ViewerProviderProps> = ({ children }) => {
   );
 
   const triggerImmediateSpreadUpdate = useCallback(
-    (mode: SpreadMode, isDualPage: boolean = mode !== SpreadMode.None) => {
+    (mode: SpreadMode, isDualPage: boolean = mode !== SPREAD_MODE_NONE) => {
       triggerImmediateSpreadInternal(mode, isDualPage);
     },
     [triggerImmediateSpreadInternal],
@@ -457,7 +458,7 @@ export const ViewerProvider: React.FC<ViewerProviderProps> = ({ children }) => {
   const getSpreadState = (): SpreadState => {
     return (
       bridgeRefs.current.spread?.state || {
-        spreadMode: SpreadMode.None,
+        spreadMode: SPREAD_MODE_NONE,
         isDualPage: false,
       }
     );

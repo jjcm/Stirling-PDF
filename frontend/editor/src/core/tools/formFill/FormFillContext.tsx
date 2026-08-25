@@ -45,8 +45,12 @@ import type {
 import { pendingIdFrom } from "@app/tools/formFill/pendingSelection";
 import type { IFormDataProvider } from "@app/tools/formFill/providers/types";
 import { PdfBoxFormProvider } from "@app/tools/formFill/providers/PdfBoxFormProvider";
-import { PdfiumFormProvider } from "@app/tools/formFill/providers/PdfiumFormProvider";
-import { fetchSignatureFieldsWithAppearances } from "@app/services/pdfiumService";
+// PdfiumFormProvider is loaded lazily (see pdfiumProvider below): it pulls the
+// PDF-engine vendor bundle, and this context is mounted app-wide, so a static
+// import would put that bundle on the eager boot path.
+// pdfiumService is imported dynamically at its use site so this provider
+// (mounted app-wide from AppProviders) doesn't drag the PDF-engine vendor
+// bundle onto the eager boot path.
 import { applyFieldEdits } from "@app/tools/formFill/formApi";
 import { mergeSignatureAppearances } from "@app/tools/formFill/formFieldMerge";
 
@@ -362,7 +366,26 @@ export function useAllFormValues(): Record<string, string> {
 }
 
 /** Singleton provider instances */
-const pdfiumProvider = new PdfiumFormProvider();
+let realPdfiumProvider: IFormDataProvider | null = null;
+async function loadPdfiumProvider(): Promise<IFormDataProvider> {
+  if (!realPdfiumProvider) {
+    const { PdfiumFormProvider } = await import(
+      "@app/tools/formFill/providers/PdfiumFormProvider"
+    );
+    realPdfiumProvider = new PdfiumFormProvider();
+  }
+  return realPdfiumProvider;
+}
+
+// Thin async facade over the lazily-imported provider; both methods are
+// already async so callers are unaffected.
+const pdfiumProvider: IFormDataProvider = {
+  name: "pdf-lib",
+  fetchFields: (file) => loadPdfiumProvider().then((p) => p.fetchFields(file)),
+  fillForm: (file, values, flatten) =>
+    loadPdfiumProvider().then((p) => p.fillForm(file, values, flatten)),
+};
+
 const pdfBoxProvider = new PdfBoxFormProvider();
 
 export function FormFillProvider({
@@ -583,6 +606,9 @@ export function FormFillProvider({
         if (providerModeRef.current === "pdfbox") {
           try {
             // Convert File/Blob to ArrayBuffer for pdfiumService
+            const { fetchSignatureFieldsWithAppearances } = await import(
+              "@app/services/pdfiumService"
+            );
             const arrayBuffer = await file.arrayBuffer();
             const sigFields =
               await fetchSignatureFieldsWithAppearances(arrayBuffer);

@@ -1,7 +1,9 @@
 // pdf.js extraction feeding the engine: page-1 text, a first-5 + last-2 page
 // window, Info-dict metadata, and a large-font page-1 "title" zone.
 
-import { pdfWorkerManager } from "@app/services/pdfWorkerManager";
+// pdfWorkerManager is imported dynamically inside the extractor so this
+// module (reachable from the policy auto-run controller on every page)
+// doesn't drag pdfjs onto the eager boot path.
 import type {
   PDFDocumentProxy,
   TextItem,
@@ -25,6 +27,7 @@ export async function extractHeuristicDoc(
   file: Blob,
   fileName: string,
 ): Promise<HeuristicDoc> {
+  const { pdfWorkerManager } = await import("@app/services/pdfWorkerManager");
   const arrayBuffer = await file.arrayBuffer();
   let pdfDoc: PDFDocumentProxy | null = null;
   try {

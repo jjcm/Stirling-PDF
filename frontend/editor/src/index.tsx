@@ -19,13 +19,20 @@ import "@app/i18n"; // Initialize i18next
 import { BASE_PATH } from "@app/constants/app";
 import { applyDevWorktreeLabel } from "@app/utils/applyDevWorktreeLabel";
 
-import { startEagerWasmCompilation } from "@app/services/wasmPrecompiler";
-
 applyDevWorktreeLabel();
 
 if (typeof window !== "undefined") {
+  // Dynamic import: the precompiler's wasm-URL import lives in the @embedpdf
+  // vendor chunk, and a static import here would force that whole chunk onto
+  // the eager boot path. It only needs to load once the page is idle anyway.
   const scheduleCompilation = () =>
-    requestIdleCallback(() => startEagerWasmCompilation(), { timeout: 2000 });
+    requestIdleCallback(
+      () =>
+        import("@app/services/wasmPrecompiler").then(
+          ({ startEagerWasmCompilation }) => startEagerWasmCompilation(),
+        ),
+      { timeout: 2000 },
+    );
 
   if (document.readyState === "complete") {
     scheduleCompilation();
