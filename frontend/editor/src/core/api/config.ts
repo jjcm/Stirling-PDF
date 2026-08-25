@@ -6,49 +6,15 @@ import type { EndpointAvailabilityDetails } from "@app/types/endpointAvailabilit
 /** Unauthenticated and unreachable both mean "assume login is on". */
 export const DEFAULT_APP_CONFIG: AppConfig = { enableLogin: true };
 
-function requestAppConfig() {
-  return apiClient.get<AppConfig>("/api/v1/config/app-config", {
-    suppressErrorToast: true,
-    skipAuthRedirect: true,
-  });
-}
-
-function requestEndpointsAvailability() {
-  return apiClient.get<EndpointAvailabilityMap>(
-    "/api/v1/config/endpoints-availability",
-    { suppressErrorToast: true, skipAuthRedirect: true },
-  );
-}
-
-// Boot prefetch: fire the two render-gating config requests as soon as this
-// module is evaluated instead of waiting for React to mount and the query
-// hooks to run — that puts the server round trips in parallel with the rest
-// of app startup. Each promise is consumed at most once by the fetchers
-// below; any rejection falls back to a fresh request there, so retry/401
-// semantics are unchanged (a rejected boot response is never reused, which
-// also keeps the post-sign-in refetch on auth pages correct).
-let bootAppConfig: ReturnType<typeof requestAppConfig> | null = null;
-let bootEndpoints: ReturnType<typeof requestEndpointsAvailability> | null =
-  null;
-
-if (typeof window !== "undefined" && process.env.NODE_ENV !== "test") {
-  bootAppConfig = requestAppConfig();
-  bootEndpoints = requestEndpointsAvailability();
-  // Consumers handle errors; this just silences unhandled-rejection noise.
-  bootAppConfig.catch(() => {});
-  bootEndpoints.catch(() => {});
-}
-
 export async function fetchAppConfig(): Promise<AppConfig> {
   const simulated = getSimulatedAppConfig();
   if (simulated) return simulated;
 
-  const boot = bootAppConfig;
-  bootAppConfig = null;
   try {
-    const response = boot
-      ? await boot.catch(() => requestAppConfig())
-      : await requestAppConfig();
+    const response = await apiClient.get<AppConfig>(
+      "/api/v1/config/app-config",
+      { suppressErrorToast: true, skipAuthRedirect: true },
+    );
     return response.data;
   } catch (error) {
     // 401 is an answer, not a failure: the app runs unauthenticated.
@@ -68,11 +34,10 @@ export type EndpointAvailabilityMap = Record<
  * login redirect. Callers treat a failure as "assume enabled".
  */
 export async function fetchEndpointsAvailability(): Promise<EndpointAvailabilityMap> {
-  const boot = bootEndpoints;
-  bootEndpoints = null;
-  const response = boot
-    ? await boot.catch(() => requestEndpointsAvailability())
-    : await requestEndpointsAvailability();
+  const response = await apiClient.get<EndpointAvailabilityMap>(
+    "/api/v1/config/endpoints-availability",
+    { suppressErrorToast: true, skipAuthRedirect: true },
+  );
   return Object.fromEntries(
     Object.entries(response.data).map(([name, detail]) => [
       name,
