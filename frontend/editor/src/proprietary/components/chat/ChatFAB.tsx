@@ -4,6 +4,8 @@ import {
   useRef,
   useState,
   useCallback,
+  lazy,
+  Suspense,
 } from "react";
 import {
   createTheme,
@@ -15,7 +17,13 @@ import { Rnd } from "react-rnd";
 import { useTranslation } from "react-i18next";
 import { ChatFABButton } from "@app/ui/ChatFABButton";
 import { ChatFABWindow } from "@app/ui/ChatFABWindow";
-import { ChatPanel } from "@app/components/chat/ChatPanel";
+// Lazy: the chat panel drags the whole markdown rendering stack with it and
+// only loads once the chat window is opened.
+const ChatPanel = lazy(() =>
+  import("@app/components/chat/ChatPanel").then((m) => ({
+    default: m.ChatPanel,
+  })),
+);
 import { useChat } from "@app/components/chat/ChatContext";
 import { useAiEngineEnabled } from "@app/hooks/useAiEngineEnabled";
 import { Z_INDEX_CHAT_FAB_OVERLAY } from "@app/styles/zIndex";
@@ -252,10 +260,12 @@ export function ChatFAB() {
               forceColorScheme={panelColorScheme}
             >
               <div ref={panelThemeRootRef} style={{ display: "contents" }}>
-                <ChatPanel
-                  onBack={() => setIsOpen(false)}
-                  backLabel={t("chat.fab.close", "Close chat")}
-                />
+                <Suspense fallback={null}>
+                  <ChatPanel
+                    onBack={() => setIsOpen(false)}
+                    backLabel={t("chat.fab.close", "Close chat")}
+                  />
+                </Suspense>
               </div>
             </MantineProvider>
           </ChatFABWindow>

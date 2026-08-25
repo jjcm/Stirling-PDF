@@ -1,4 +1,4 @@
-import React, { useId, useState, useEffect } from "react";
+import React, { useId, useState, useEffect, lazy, Suspense } from "react";
 import {
   Paper,
   Stack,
@@ -29,7 +29,8 @@ import {
 import { Z_INDEX_OVER_CONFIG_MODAL } from "@app/styles/zIndex";
 import LocalIcon from "@app/components/shared/LocalIcon";
 import { updateService, UpdateSummary } from "@app/services/updateService";
-import UpdateModal from "@app/components/shared/UpdateModal";
+// Lazy: only fetched when the update modal is actually opened.
+const UpdateModal = lazy(() => import("@app/components/shared/UpdateModal"));
 import type {
   DesktopInstallState,
   DesktopInstallProgress,
@@ -850,6 +851,7 @@ const GeneralSection: React.FC<GeneralSectionProps> = ({
 
       {/* Update Modal */}
       {updateSummary && (config?.appVersion || !!desktopInstall) && (
+        <Suspense fallback={null}>
         <UpdateModal
           opened={updateModalOpened}
           onClose={() => setUpdateModalOpened(false)}
@@ -868,6 +870,7 @@ const GeneralSection: React.FC<GeneralSectionProps> = ({
           }}
           desktopInstall={desktopInstallProps}
         />
+        </Suspense>
       )}
     </Stack>
   );
