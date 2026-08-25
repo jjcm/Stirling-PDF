@@ -45,29 +45,6 @@
         }
       })();
     </script>
-
-    <!-- Start fetching the translation file before the JS bundles boot; the
-         tool-list text (usually the LCP element) can't render without it.
-         Mirrors the i18next detector: saved language, else browser language.
-         crossorigin=anonymous matches the credentials mode of the fetch()
-         i18next later issues, so the preloaded response is reused. -->
-    <script>
-      (function () {
-        try {
-          var lng =
-            localStorage.getItem("i18nextLng") || navigator.language || "en-US";
-          if (lng === "en") lng = "en-US";
-          var l = document.createElement("link");
-          l.rel = "preload";
-          l.as = "fetch";
-          l.crossOrigin = "anonymous";
-          l.href = "locales/" + encodeURIComponent(lng) + "/translation.toml";
-          document.head.appendChild(l);
-        } catch (e) {
-          /* no storage: i18next fetches it itself, just later */
-        }
-      })();
-    </script>
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
