@@ -1,14 +1,9 @@
 import { useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import apiClient from "@app/services/apiClient";
-import {
-  getPdfiumModule,
-  openRawDocumentSafe,
-  setPageRotation,
-  degreesToPdfiumRotation,
-  saveRawDocument,
-  closeDocAndFreeBuffer,
-} from "@app/services/pdfiumService";
+// pdfiumService is imported dynamically inside the processor so this hook
+// (reachable from the eager tool registry) doesn't drag the PDF-engine vendor
+// bundle onto the boot path.
 import {
   useToolOperation,
   defineCustomTool,
@@ -136,6 +131,14 @@ const createAutoRotateProcessor =
         continue;
       }
 
+      const {
+        getPdfiumModule,
+        openRawDocumentSafe,
+        setPageRotation,
+        degreesToPdfiumRotation,
+        saveRawDocument,
+        closeDocAndFreeBuffer,
+      } = await import("@app/services/pdfiumService");
       const pdfium = await getPdfiumModule();
       const docPtr = await openRawDocumentSafe(await inputFile.arrayBuffer());
       try {

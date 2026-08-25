@@ -1,4 +1,6 @@
-import { getPdfiumModule, saveRawDocument } from "@app/services/pdfiumService";
+// pdfiumService is imported dynamically inside the conversion: a static import
+// would put the whole PDF-engine vendor bundle on the eager boot path (this
+// module is reachable from the file-manager upload buttons on every page).
 import { copyRgbaToBgraHeap } from "@app/utils/pdfiumBitmapUtils";
 
 export interface ImageToPdfOptions {
@@ -27,6 +29,9 @@ export async function convertImageToPdf(
   } = options;
 
   try {
+    const { getPdfiumModule, saveRawDocument } = await import(
+      "@app/services/pdfiumService"
+    );
     const m = await getPdfiumModule();
 
     // Read the image file

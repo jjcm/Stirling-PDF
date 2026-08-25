@@ -1,13 +1,13 @@
 import { MutableRefObject } from "react";
-import { SpreadMode } from "@embedpdf/plugin-spread/react";
+import type { SpreadMode } from "@embedpdf/plugin-spread/react";
 import {
   ViewerBridgeRegistry,
   ScrollState,
   ZoomState,
 } from "@app/contexts/viewer/viewerBridges";
-import { PdfBookmarkObject, PdfAttachmentObject } from "@embedpdf/models";
-import { ZoomLevel, Point } from "@embedpdf/plugin-zoom";
-import { FormattedSelection } from "@embedpdf/plugin-selection";
+import type { PdfBookmarkObject, PdfAttachmentObject } from "@embedpdf/models";
+import type { ZoomLevel, Point } from "@embedpdf/plugin-zoom";
+import type { FormattedSelection } from "@embedpdf/plugin-selection";
 
 export interface ScrollActions {
   scrollToPage: (page: number, behavior?: "smooth" | "instant") => void;

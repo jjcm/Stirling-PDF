@@ -3,12 +3,15 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 const capture = vi.fn();
 let optedIn = true;
 
-vi.mock("posthog-js", () => ({
-  default: {
+// The analytics helpers read the SDK through the lazy loader (posthog-js is
+// no longer imported statically), so the loader is the seam to mock.
+vi.mock("@app/services/posthogLoader", () => ({
+  getLoadedPosthog: () => ({
     __loaded: true,
     has_opted_in_capturing: () => optedIn,
     capture: (...args: unknown[]) => capture(...args),
-  },
+  }),
+  loadPosthog: vi.fn(),
 }));
 
 import {

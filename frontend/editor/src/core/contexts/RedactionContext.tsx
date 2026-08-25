@@ -9,7 +9,7 @@ import React, {
 } from "react";
 import { RedactParameters } from "@app/hooks/tools/redact/useRedactParameters";
 import { useNavigationGuard } from "@app/contexts/NavigationContext";
-import { RedactionMode } from "@embedpdf/plugin-redaction";
+import type { RedactionMode } from "@embedpdf/plugin-redaction";
 
 /**
  * API interface that the EmbedPDF bridge will implement

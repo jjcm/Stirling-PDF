@@ -1,4 +1,6 @@
-import { pdfWorkerManager } from "@app/services/pdfWorkerManager";
+// pdfWorkerManager is imported dynamically inside extractContentFromPdf so
+// this module (reachable from the eager tool registry) doesn't drag pdfjs
+// onto the boot path.
 import { appendWord as sharedAppendWord } from "@app/utils/textDiff";
 import { PARAGRAPH_SENTINEL } from "@app/types/compare";
 import type { StirlingFile } from "@app/types/fileContext";
@@ -318,6 +320,7 @@ export const filterTokensForDiff = (
 export const extractContentFromPdf = async (
   file: StirlingFile,
 ): Promise<ExtractedContent> => {
+  const { pdfWorkerManager } = await import("@app/services/pdfWorkerManager");
   const arrayBuffer = await file.arrayBuffer();
   const pdfDoc = await pdfWorkerManager.createDocument(arrayBuffer, {
     disableAutoFetch: true,

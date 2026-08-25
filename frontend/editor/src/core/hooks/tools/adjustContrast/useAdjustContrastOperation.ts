@@ -9,9 +9,10 @@ import {
   defaultParameters,
 } from "@app/hooks/tools/adjustContrast/useAdjustContrastParameters";
 import { applyAdjustmentsToCanvas } from "@app/components/tools/adjustContrast/utils";
-import { pdfWorkerManager } from "@app/services/pdfWorkerManager";
 import { createFileFromApiResponse } from "@app/utils/fileResponseUtils";
-import { getPdfiumModule, saveRawDocument } from "@app/services/pdfiumService";
+// pdfWorkerManager and pdfiumService are imported dynamically inside the
+// processor so this hook (reachable from the eager tool registry) doesn't
+// drag pdfjs and the PDF-engine vendor bundle onto the boot path.
 import { copyRgbaToBgraHeap } from "@app/utils/pdfiumBitmapUtils";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 
@@ -36,6 +37,11 @@ async function buildAdjustedPdfForFile(
   file: File,
   params: AdjustContrastParameters,
 ): Promise<File> {
+  const [{ getPdfiumModule, saveRawDocument }, { pdfWorkerManager }] =
+    await Promise.all([
+      import("@app/services/pdfiumService"),
+      import("@app/services/pdfWorkerManager"),
+    ]);
   const m = await getPdfiumModule();
   const arrayBuffer = await file.arrayBuffer();
   const pdf = await pdfWorkerManager.createDocument(arrayBuffer, {});

@@ -1,12 +1,20 @@
-import {
-  openRawDocumentSafe,
-  closeRawDocument,
-  getPdfiumModule,
-} from "@app/services/pdfiumService";
-import {
-  renderPdfiumPageDataUrl,
-  readPdfiumPageMetadata,
-} from "@app/utils/pdfiumPageRender";
+// The pdfium renderer modules are imported dynamically inside the render
+// functions: a static import would put the whole PDF-engine vendor bundle on
+// the eager boot path (this module is reachable from FileContext), and they
+// are only needed once a PDF thumbnail is actually rendered.
+async function loadPdfiumRenderer() {
+  const [service, pageRender] = await Promise.all([
+    import("@app/services/pdfiumService"),
+    import("@app/utils/pdfiumPageRender"),
+  ]);
+  return {
+    openRawDocumentSafe: service.openRawDocumentSafe,
+    closeRawDocument: service.closeRawDocument,
+    getPdfiumModule: service.getPdfiumModule,
+    renderPdfiumPageDataUrl: pageRender.renderPdfiumPageDataUrl,
+    readPdfiumPageMetadata: pageRender.readPdfiumPageMetadata,
+  };
+}
 
 export interface ThumbnailWithMetadata {
   thumbnail: string; // Always returns a thumbnail (placeholder if needed)
@@ -96,6 +104,13 @@ async function renderPdfThumbnailPdfium(
   applyRotation: boolean,
   collectAllPagesMetadata: boolean,
 ): Promise<PdfiumRenderResult> {
+  const {
+    openRawDocumentSafe,
+    closeRawDocument,
+    getPdfiumModule,
+    renderPdfiumPageDataUrl,
+    readPdfiumPageMetadata,
+  } = await loadPdfiumRenderer();
   const m = await getPdfiumModule();
   let docPtr: number;
   try {
@@ -158,6 +173,13 @@ async function renderPdfThumbnailPairPdfium(
   scale: number,
   collectAllPagesMetadata: boolean,
 ): Promise<{ unrotated: PdfiumRenderResult; rotated: PdfiumRenderResult }> {
+  const {
+    openRawDocumentSafe,
+    closeRawDocument,
+    getPdfiumModule,
+    renderPdfiumPageDataUrl,
+    readPdfiumPageMetadata,
+  } = await loadPdfiumRenderer();
   const m = await getPdfiumModule();
   let docPtr: number;
   try {

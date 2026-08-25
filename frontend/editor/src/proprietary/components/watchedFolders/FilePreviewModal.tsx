@@ -1,12 +1,20 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, lazy, Suspense } from "react";
 import { useTranslation } from "react-i18next";
 import { Modal, Center, Text, Box, Loader } from "@mantine/core";
 import { FileId } from "@app/types/fileContext";
 import { fileStorage } from "@app/services/fileStorage";
-import { LocalEmbedPDF } from "@app/components/viewer/LocalEmbedPDF";
 import { PdfViewerToolbar } from "@app/components/viewer/PdfViewerToolbar";
 import { ViewerProvider } from "@app/contexts/ViewerContext";
 import { Z_INDEX_OVER_FILE_MANAGER_MODAL } from "@app/styles/zIndex";
+
+// Lazy: LocalEmbedPDF drags the whole PDF-viewer vendor bundle with it, and
+// this modal is registered app-wide, so a static import would put that bundle
+// on the eager boot path of every page.
+const LocalEmbedPDF = lazy(() =>
+  import("@app/components/viewer/LocalEmbedPDF").then((m) => ({
+    default: m.LocalEmbedPDF,
+  })),
+);
 
 interface FilePreviewModalProps {
   fileId?: FileId | null;
@@ -92,7 +100,15 @@ export function FilePreviewModal({
         <ViewerProvider>
           <PdfViewerToolbar />
           <Box style={{ flex: 1, minHeight: 0 }}>
-            <LocalEmbedPDF file={file} fileName={fileName} />
+            <Suspense
+              fallback={
+                <Center h="100%">
+                  <Loader size="sm" />
+                </Center>
+              }
+            >
+              <LocalEmbedPDF file={file} fileName={fileName} />
+            </Suspense>
           </Box>
         </ViewerProvider>
       )}

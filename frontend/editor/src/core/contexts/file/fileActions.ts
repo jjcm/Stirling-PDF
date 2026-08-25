@@ -19,7 +19,9 @@ import { buildQuickKeySet } from "@app/contexts/file/fileSelectors";
 import { StirlingFile } from "@app/types/fileContext";
 import { fileStorage } from "@app/services/fileStorage";
 import { zipFileService } from "@app/services/zipFileService";
-import { FileAnalyzer } from "@app/services/fileAnalyzer";
+// FileAnalyzer is imported dynamically at its use site: a static import here
+// would drag pdfjs-dist (the whole vendor-pdfjs chunk) into the eager boot
+// graph, and it is only needed once a PDF is actually added.
 import { trackPdfUploaded } from "@app/services/analytics";
 import {
   reportBulkAddProgress,
@@ -449,6 +451,7 @@ export async function addFiles(
       // viewer gate and modal queue pick it up immediately instead of after hydration
       if (file.type === "application/pdf") {
         try {
+          const { FileAnalyzer } = await import("@app/services/fileAnalyzer");
           if (await FileAnalyzer.isPDFUserPasswordProtected(file)) {
             fileStub.processedFile = fileStub.processedFile || { pages: [] };
             fileStub.processedFile.isEncrypted = true;
